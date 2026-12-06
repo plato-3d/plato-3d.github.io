@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLATO-3D: Interleaving Language, 3D Grounding, and Perspective for Spatial Reasoning</title>
+  <meta name="description"
+        content="PLATO-3D is a 3D vision-language model that grounds its own reasoning: referential tokens in its thoughts decode into 3D masks, and it reads their coordinates and changes its viewpoint as it reasons.">
+  <meta name="keywords" content="PLATO-3D, 3D vision-language model, 3D grounding, spatial reasoning, grounded chain-of-thought, ThinkRef3D">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PLATO-3D: Interleaving Language, 3D Grounding, and Perspective for Spatial Reasoning">
+  <meta property="og:description"
+        content="A 3D vision-language model that grounds its own reasoning in the scene, reads coordinates from its masks and changes its viewpoint as it thinks.">
+  <meta property="og:image" content="https://plato-3d.github.io/static/images/social_card.jpg">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg" type="image/svg+xml">
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+
+<section class="hero plato-hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            <span class="model-name">PLATO-3D<span class="is-sr-only">:</span></span>
+            <span class="paper-name">Interleaving Language, 3D Grounding, and Perspective for Spatial Reasoning</span>
+          </h1>
+
+          <div class="token-row" aria-hidden="true">
+            <span class="tok">&lt;REF&gt;</span>
+            <span class="tok red">&lt;REF&gt;</span>
+            <span class="tok purple">&lt;REF&gt;</span>
+            <span class="tok cam">&lt;CAM&gt;</span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Lucy Lin</span>
+            <span class="author-block">Akshan Agrawal</span>
+            <span class="author-block">Ayush Jain</span>
+            <span class="author-block">Katerina Fragkiadaki</span>
+          </div>
+          <div class="is-size-6 publication-authors affiliation">
+            <span class="author-block">Carnegie Mellon University</span>
+          </div>
+
+          <div class="publication-links">
+            <!-- Paper link: replace this span with an <a class="button is-rounded" href="..."> when the paper is online. -->
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-soon" aria-disabled="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
+                <span>Paper (coming soon)</span>
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="frame">
+        <video id="teaser" data-autoplay autoplay muted loop playsinline controls preload="metadata"
+               poster="./static/images/poster_lamp.jpg"
+               aria-label="PLATO-3D grounds a lamp, a nightstand and two beds as 3D masks, reads their coordinates, chooses a viewpoint, and answers with the lamp.">
+          <source src="./static/videos/lamp.mp4" type="video/mp4">
+        </video>
+      </div>
+      <h2 class="subtitle has-text-centered">
+        PLATO-3D reasons inside the 3D scene. It grounds what it thinks about as 3D masks, reads their coordinates,
+        picks a viewpoint, and answers with a mask.
+      </h2>
+      <p class="note has-text-centered">
+        A real rollout on a ScanRefer validation scene. The masks, coordinates and viewpoint are the model’s own outputs;
+        its reasoning text is condensed.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Large vision-language models (VLMs) demonstrate impressive reasoning capabilities, yet their reasoning remains
+            predominantly image- and language-centric. Even when equipped with 3D scene representations, existing models
+            typically treat geometry as a passive source of information. They localize objects through separate mask
+            decoders, emit textual coordinates, or rely on bounding box proposals from external experts, making it
+            difficult to accurately ground and reuse intermediate spatial predictions during reasoning. We argue that
+            effective spatial reasoning requires a tighter, unified integration between language and geometric grounding.
+          </p>
+          <p>
+            We introduce PLATO-3D, an end-to-end 3D VLM that performs <em>grounded thinking</em> entirely within a single
+            VLM backbone, requiring no external proposals or expert localizers. As it reasons in natural language, PLATO-3D
+            interleaves referential tokens that decode directly into 3D segmentation masks over a persistent feature cloud.
+            These intermediate thoughts are explicitly grounded, so the model can invoke geometric operations, such as
+            querying 3D object centroids or transforming viewpoints to resolve observer-dependent relations like “left” or
+            “behind”, and seamlessly integrate this geometric feedback into its reasoning.
+          </p>
+          <p>
+            Our experiments with PLATO-3D show that explicit grounded reasoning substantially outperforms text-only
+            reasoning and achieves state-of-the-art performance on 3D referential grounding benchmarks Nr3D and ScanRefer,
+            with significant gains on observer-dependent expressions. Our results suggest that 3D scene representations
+            should serve not merely as passive inputs to multimodal models, but as manipulable, interactive workspaces
+            through which they actively reason.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section is-tinted">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Grounded thinking in 3D</h2>
+    <figure class="fig">
+      <img src="./static/images/teaser.png" width="3400" height="1360" loading="lazy"
+           alt="Overview figure. An input 3D scene and the query “if looking at the window it is the back left picture”, followed by three rounds: localization with REF masks, viewpoint prediction, and egocentric reasoning, ending in the final grounded answer.">
+      <figcaption>
+        PLATO-3D interleaves natural-language reasoning with explicit 3D referents within a single autoregressive decoder.
+        Given a 3D scene and a spatial query, it acts in an interactive multi-turn loop. It grounds intermediate entities
+        via <span class="tok">&lt;REF&gt;</span> masks to extract their centroids (Round 1), transforms the viewpoint to
+        resolve observer-dependent relations (Round 2), and uses this geometric feedback to reason toward a final grounded
+        prediction (Round 3).
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">A set of tools over one persistent scene</h2>
+    <p class="lead">
+      Inside each thought, the model’s groundings work as tool calls. The tool runs on the masks, its answer is appended
+      to the context, and the model keeps reasoning. The tools have no fixed order.
+    </p>
+    <div class="frame">
+      <video data-autoplay autoplay muted loop playsinline preload="metadata" poster="./static/images/poster_tools_wall.jpg"
+             aria-label="Five looping clips: grounding objects as 3D masks, reading their 3D coordinates, pointing into free space to place a viewpoint, re-expressing the scene from that viewpoint, and answering with a mask.">
+        <source src="./static/videos/tools_wall.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="tools-grid">
+      <div class="card-plain">
+        <h3 class="title is-5">3D centroid readout</h3>
+        <p>
+          Takes the masks of the <span class="tok">&lt;REF&gt;</span> tokens in the current turn and returns each mask’s
+          centroid as text. Relations such as “farthest from” or “between” become arithmetic.
+        </p>
+      </div>
+      <div class="card-plain">
+        <h3 class="title is-5">Viewpoint transformation</h3>
+        <p>
+          <span class="tok cam">&lt;CAM&gt;</span> picks a standpoint among anchor tokens placed in free space, and
+          <span class="tok">&lt;REF&gt;</span> picks where to look. Every 3D position is re-expressed in that observer
+          frame and the positional embeddings are recomputed. No image is rendered.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section is-tinted">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">One decoder for words and masks</h2>
+    <figure class="fig">
+      <img src="./static/images/architecture.png" width="3000" height="1000" loading="lazy"
+           alt="Architecture figure. Posed RGB-D views pass through the Qwen vision encoder and are unprojected and voxel-pooled into 3D feature cloud tokens. The Qwen3-VL backbone, with 3D rotary position embeddings and LoRA, generates text with REF tokens; each REF token is decoded into a mask by a dot product with the 3D tokens.">
+      <figcaption>
+        Given posed multi-view RGB-D observations, image features are lifted into 3D and voxel-pooled into a compact
+        feature cloud. The Qwen3-VL backbone processes these features using geometry-aware positional embeddings and
+        autoregressively generates interleaved text and <span class="tok">&lt;REF&gt;</span> tokens. Each referential
+        token is decoded into a segmentation mask over the 3D scene, enabling grounded reasoning and subsequent geometric
+        tool calls.
+      </figcaption>
+    </figure>
+    <div class="three-up">
+      <div>
+        <h3 class="title is-5"><span class="tok">&lt;REF&gt;</span> is an ordinary token</h3>
+        <p>The model can emit it anywhere, in its reasoning or in its answer.</p>
+      </div>
+      <div>
+        <h3 class="title is-5">Dot-product decode</h3>
+        <p>Its hidden state is scored against every 3D token’s hidden state. The scores are the mask.</p>
+      </div>
+      <div>
+        <h3 class="title is-5">No extra decoder</h3>
+        <p>No object queries and no proposals. The pretrained backbone does the grounding.</p>
+      </div>
+    </div>
+    <p class="formula" aria-label="Mask score of the r-th REF token at 3D token j: phi-ref of h r, transposed, times phi-vis of v j">
+      s<sub>rj</sub> = &phi;<sub>ref</sub>(h<sub>r</sub>)<sup>&#8868;</sup> &phi;<sub>vis</sub>(v<sub>j</sub>), &nbsp; j = 1, …, M
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">ThinkRef3D: reasoning traces from a teacher</h2>
+    <p class="lead">
+      Existing 3D datasets carry no reasoning traces, so we distill them from a 2D teacher VLM that is given privileged
+      3D annotations. Each object the teacher names is mapped to its ground-truth 3D mask.
+    </p>
+    <div class="pipeline" role="group" aria-label="How a ThinkRef3D trace is generated, in four stages">
+      <div class="stage">
+        <div class="stage-head"><b>1</b>Teacher sees</div>
+        <img src="./static/images/datagen_input.png" width="504" height="240" loading="lazy"
+             alt="Bird’s-eye rendering of a room with labelled boxes on four objects">
+        <ul>
+          <li>The query</li>
+          <li>A bird’s-eye rendering with boxes on the relevant objects</li>
+          <li>Object IDs, classes and close-ups</li>
+        </ul>
+        <p class="warn">Never the target.</p>
+      </div>
+      <div class="stage">
+        <div class="stage-head"><b>2</b>Teacher reasons in rounds</div>
+        <div class="lanes">
+          <div class="lane-label teacher">Teacher VLM</div>
+          <div class="lane-label env">3D annotations</div>
+          <div class="chip teacher">Round 1: reasons from what it sees, then asks for coordinates</div>
+          <div class="chip env">returns ground-truth object centroids</div>
+          <div class="chip teacher">Viewpoint round, for view-dependent queries: justifies a viewpoint, asks to move there</div>
+          <div class="chip env">returns coordinates in that frame</div>
+          <div class="chip teacher">Final round: reasons over the numbers and answers</div>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-head"><b>3</b>Checks</div>
+        <ul>
+          <li>The protocol was followed</li>
+          <li>The answer is the true target</li>
+        </ul>
+        <p class="aside">Failures are regenerated, then discarded when retries run out.</p>
+      </div>
+      <div class="stage">
+        <div class="stage-head"><b>4</b>Training trace</div>
+        <ul>
+          <li>Each object the teacher names becomes a <span class="tok">&lt;REF&gt;</span>, supervised with its ground-truth mask.</li>
+          <li>A viewpoint request becomes <span class="tok cam">&lt;CAM&gt;</span> <span class="tok">&lt;REF&gt;</span>, supervised with the reference standpoint and look-at point.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>77K</b><span>valid traces</span></div>
+      <div class="stat"><b>48K</b><span>with centroid readout</span></div>
+      <div class="stat"><b>29K</b><span>with a viewpoint change</span></div>
+      <p class="teacher-note">
+        Teacher: Qwen3.5-35B-A3B. PLATO-3D itself is built on Qwen3-VL-2B with a frozen vision encoder and LoRA, and
+        needs no privileged annotations at test time.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section is-tinted">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Results</h2>
+    <p class="lead">
+      Top-1 accuracy at IoU 0.25 on the official validation sets. PLATO-3D predicts masks directly, without ground-truth
+      proposals.
+    </p>
+
+    <div class="result">
+      <div><svg class="chart" data-chart="gain" viewBox="0 0 640 380" role="img" aria-label="Accuracy at IoU 0.25. Sr3D: Qwen-3D 60.4, PLATO-3D 69.5. Nr3D: Qwen-3D 57.6, PLATO-3D 67.1. ScanRefer: Qwen-3D 62.2, PLATO-3D 66.5."><line class="grid" x1="54" x2="630" y1="340.0" y2="340.0"/><text class="tick" x="46" y="344.5" text-anchor="end">0</text><line class="grid" x1="54" x2="630" y1="266.0" y2="266.0"/><text class="tick" x="46" y="270.5" text-anchor="end">20</text><line class="grid" x1="54" x2="630" y1="192.0" y2="192.0"/><text class="tick" x="46" y="196.5" text-anchor="end">40</text><line class="grid" x1="54" x2="630" y1="118.0" y2="118.0"/><text class="tick" x="46" y="122.5" text-anchor="end">60</text><line class="grid" x1="54" x2="630" y1="44.0" y2="44.0"/><text class="tick" x="46" y="48.5" text-anchor="end">80</text><text class="axis-title" transform="translate(14,192.0) rotate(-90)" text-anchor="middle">Acc@0.25 (%)</text><rect x="85.8" y="116.5" width="62.2" height="223.5" rx="3" fill="var(--grey-bar)"/><text class="val" x="116.9" y="109.5" text-anchor="middle">60.4</text><rect x="152.0" y="82.8" width="62.2" height="257.1" rx="3" fill="var(--blue)"/><text class="val" x="183.1" y="75.8" text-anchor="middle">69.5</text><text class="cat" x="150.0" y="362.0" text-anchor="middle">Sr3D</text><rect x="277.8" y="126.9" width="62.2" height="213.1" rx="3" fill="var(--grey-bar)"/><text class="val" x="308.9" y="119.9" text-anchor="middle">57.6</text><rect x="344.0" y="91.7" width="62.2" height="248.3" rx="3" fill="var(--blue)"/><text class="val" x="375.1" y="84.7" text-anchor="middle">67.1</text><text class="cat" x="342.0" y="362.0" text-anchor="middle">Nr3D</text><rect x="469.8" y="109.9" width="62.2" height="230.1" rx="3" fill="var(--grey-bar)"/><text class="val" x="500.9" y="102.9" text-anchor="middle">62.2</text><rect x="536.0" y="93.9" width="62.2" height="246.1" rx="3" fill="var(--blue)"/><text class="val" x="567.1" y="86.9" text-anchor="middle">66.5</text><text class="cat" x="534.0" y="362.0" text-anchor="middle">ScanRefer</text><rect x="199.0" y="10" width="13" height="13" rx="2" fill="var(--grey-bar)"/><text class="legend" x="218.0" y="21.5">Qwen-3D (3B)</text><rect x="338.2" y="10" width="13" height="13" rx="2" fill="var(--blue)"/><text class="legend" x="357.2" y="21.5">PLATO-3D (2B)</text></svg></div>
+      <div>
+        <h3>Better grounding than Qwen-3D, with a smaller backbone</h3>
+        <p>PLATO-3D uses a 2B backbone; Qwen-3D uses 3B.</p>
+        <div class="gains">
+          <div><b>+9.1</b><span>points on Sr3D</span></div>
+          <div><b>+9.5</b><span>points on Nr3D</span></div>
+          <div><b>+4.3</b><span>points on ScanRefer</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result">
+      <div><svg class="chart" data-chart="grounding" viewBox="0 0 640 380" role="img" aria-label="ScanRefer accuracy at IoU 0.25. Reasoning with coordinates as text 61.5. No reasoning 63.5. Reasoning grounded in masks 65.9. With the viewpoint tool 66.5."><line class="grid" x1="54" x2="630" y1="320.0" y2="320.0"/><text class="tick" x="46" y="324.5" text-anchor="end">55</text><line class="grid" x1="54" x2="630" y1="218.7" y2="218.7"/><text class="tick" x="46" y="223.2" text-anchor="end">60</text><line class="grid" x1="54" x2="630" y1="117.3" y2="117.3"/><text class="tick" x="46" y="121.8" text-anchor="end">65</text><line class="grid" x1="54" x2="630" y1="16.0" y2="16.0"/><text class="tick" x="46" y="20.5" text-anchor="end">70</text><text class="axis-title" transform="translate(14,168.0) rotate(-90)" text-anchor="middle">Acc@0.25 (%)</text><rect x="83.0" y="188.3" width="86.0" height="131.7" rx="3" fill="var(--grey-bar)"/><text class="val" x="126.0" y="181.3" text-anchor="middle">61.5</text><text class="cat" x="126.0" y="342.0" text-anchor="middle">Reasoning with</text><text class="cat" x="126.0" y="360.0" text-anchor="middle">coordinates as text</text><rect x="227.0" y="147.7" width="86.0" height="172.3" rx="3" fill="var(--grey-bar)"/><text class="val" x="270.0" y="140.7" text-anchor="middle">63.5</text><text class="cat" x="270.0" y="342.0" text-anchor="middle">No reasoning</text><rect x="371.0" y="99.1" width="86.0" height="220.9" rx="3" fill="var(--blue)"/><text class="val" x="414.0" y="92.1" text-anchor="middle">65.9</text><text class="cat" x="414.0" y="342.0" text-anchor="middle">Reasoning grounded</text><text class="cat" x="414.0" y="360.0" text-anchor="middle">in masks</text><rect x="515.0" y="86.9" width="86.0" height="233.1" rx="3" fill="var(--gold)"/><text class="val" x="558.0" y="79.9" text-anchor="middle">66.5</text><text class="cat" x="558.0" y="342.0" text-anchor="middle">+ viewpoint tool</text></svg><p class="chart-note">ScanRefer, all on the Qwen3-VL-2B backbone. The axis starts at 55.</p></div>
+      <div>
+        <h3>How thoughts are grounded matters</h3>
+        <p>Reasoning in text alone is worse than not reasoning: 61.5 against 63.5, even with explicit coordinates in the text.</p>
+        <p>Grounding each thought as a mask and reading its coordinates back is what helps: 65.9, and 66.5 once the model can also change its viewpoint.</p>
+      </div>
+    </div>
+
+    <div class="result">
+      <div><svg class="chart" data-chart="viewpoint" viewBox="0 0 640 380" role="img" aria-label="Accuracy at IoU 0.25 on view-dependent expressions. Nr3D: 58.0 without the viewpoint tool, 63.3 with it. Sr3D: 55.3 without, 61.0 with."><line class="grid" x1="54" x2="630" y1="340.0" y2="340.0"/><text class="tick" x="46" y="344.5" text-anchor="end">50</text><line class="grid" x1="54" x2="630" y1="241.3" y2="241.3"/><text class="tick" x="46" y="245.8" text-anchor="end">55</text><line class="grid" x1="54" x2="630" y1="142.7" y2="142.7"/><text class="tick" x="46" y="147.2" text-anchor="end">60</text><line class="grid" x1="54" x2="630" y1="44.0" y2="44.0"/><text class="tick" x="46" y="48.5" text-anchor="end">65</text><text class="axis-title" transform="translate(14,192.0) rotate(-90)" text-anchor="middle">Acc@0.25 (%)</text><rect x="108.0" y="182.1" width="88.0" height="157.9" rx="3" fill="var(--grey-bar)"/><text class="val" x="152.0" y="175.1" text-anchor="middle">58.0</text><rect x="200.0" y="77.5" width="88.0" height="262.5" rx="3" fill="var(--gold)"/><text class="val" x="244.0" y="70.5" text-anchor="middle">63.3</text><text class="cat" x="198.0" y="362.0" text-anchor="middle">Nr3D, view-dependent</text><rect x="396.0" y="235.4" width="88.0" height="104.6" rx="3" fill="var(--grey-bar)"/><text class="val" x="440.0" y="228.4" text-anchor="middle">55.3</text><rect x="488.0" y="122.9" width="88.0" height="217.1" rx="3" fill="var(--gold)"/><text class="val" x="532.0" y="115.9" text-anchor="middle">61.0</text><text class="cat" x="486.0" y="362.0" text-anchor="middle">Sr3D, view-dependent</text><rect x="164.8" y="10" width="13" height="13" rx="2" fill="var(--grey-bar)"/><text class="legend" x="183.8" y="21.5">Grounded reasoning</text><rect x="349.6" y="10" width="13" height="13" rx="2" fill="var(--gold)"/><text class="legend" x="368.6" y="21.5">+ viewpoint tool</text></svg><p class="chart-note">View-dependent subsets. The axis starts at 50.</p></div>
+      <div>
+        <h3>The viewpoint tool helps where the observer matters</h3>
+        <p>View-dependent expressions use words such as “left”, “behind” or “facing”. View-independent accuracy is largely unchanged.</p>
+        <div class="gains">
+          <div><b>+5.3</b><span>points on Nr3D</span></div>
+          <div><b>+5.7</b><span>points on Sr3D</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">More rollouts</h2>
+    <p class="lead">
+      Real rollouts on validation scenes. Masks, coordinates and viewpoints are the model’s outputs; the reasoning text
+      is condensed from what the model wrote.
+    </p>
+    <div class="gallery">
+      <div class="gallery-track" tabindex="0" role="group" aria-label="Rollout videos. Use the left and right arrow keys to move between them.">
+
+        <figure class="gallery-item">
+          <div class="frame">
+            <video controls muted playsinline preload="none" poster="./static/images/poster_meeting_room.jpg"
+                   aria-label="Rollout in a meeting room: the model grounds a table, a door and a window, chooses a viewpoint and answers with the window.">
+              <source src="./static/videos/meeting_room.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption>
+            <p class="task">“The window sits behind the brown table. The window is to the right of the door.”</p>
+            <p class="meta"><span class="badge">ScanRefer</span>“Right of the door” depends on where you stand, so the model picks a viewpoint first.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="frame">
+            <video controls muted playsinline preload="none" poster="./static/images/poster_kitchen.jpg"
+                   aria-label="Rollout in a kitchen and dining area: the model grounds the kitchen cabinets and four chairs, computes four distances and answers with the nearest chair.">
+              <source src="./static/videos/kitchen.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption>
+            <p class="task">“Wooden chair closest to the kitchen.”</p>
+            <p class="meta"><span class="badge">Nr3D</span>Four chairs. The model grounds all of them, reads their coordinates and compares four distances.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="frame">
+            <video controls muted playsinline preload="none" poster="./static/images/poster_hotel_suite.jpg"
+                   aria-label="Rollout in a hotel suite: the model grounds a bathroom vanity and two doors, places its viewpoint at the vanity and answers with the door ahead of it.">
+              <source src="./static/videos/hotel_suite.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption>
+            <p class="task">“Select the door that is in front of the bathroom vanity.”</p>
+            <p class="meta"><span class="badge">Sr3D</span>The model places its viewpoint at the vanity, facing out, and picks the door that lies ahead.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="frame">
+            <video controls muted playsinline preload="none" poster="./static/images/poster_bathroom.jpg"
+                   aria-label="Rollout in a bathroom: the model grounds a toilet and two rails, chooses a viewpoint facing the toilet and answers with the rail on its right.">
+              <source src="./static/videos/bathroom.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption>
+            <p class="task">“Looking at the front of the toilet, choose the rail that is on the right of it.”</p>
+            <p class="meta"><span class="badge">Sr3D</span>Two rails. In the chosen frame, the answer is the one with positive x.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="frame">
+            <video controls muted playsinline preload="none" poster="./static/images/poster_bedroom.jpg"
+                   aria-label="Rollout in a bedroom: the model grounds a bed and two doors, reads their coordinates and answers with the nearer door.">
+              <source src="./static/videos/bedroom.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption>
+            <p class="task">“This door is closer to the bed.”</p>
+            <p class="meta"><span class="badge">Nr3D</span>Two doors. Coordinates settle it, and no viewpoint is needed.</p>
+          </figcaption>
+        </figure>
+
+      </div>
+      <div class="gallery-nav">
+        <button type="button" class="gallery-prev" aria-label="Previous rollout">Previous</button>
+        <span class="gallery-count" aria-live="polite">1 / 5</span>
+        <button type="button" class="gallery-next" aria-label="Next rollout">Next</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section is-tinted" id="BibTeX">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">BibTeX</h2>
+    <div class="bibtex">
+      <button type="button" class="copy-btn">Copy</button>
+      <pre><code>@misc{lin2026plato3d,
+  title  = {PLATO-3D: Interleaving Language, 3D Grounding, and Perspective for Spatial Reasoning},
+  author = {Lin, Lucy and Agrawal, Akshan and Jain, Ayush and Fragkiadaki, Katerina},
+  year   = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop has-text-centered">
+    <p>
+      This website is licensed under a
+      <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+    </p>
+    <p>
+      It borrows the <a href="https://github.com/nerfies/nerfies.github.io">source code</a> of the
+      <a href="https://nerfies.github.io">Nerfies</a> website.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
