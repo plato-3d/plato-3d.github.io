@@ -34,6 +34,8 @@ img, video { max-width: 100%; }
 .token-row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin: 1.75rem 0 2rem; }
 .publication-authors { font-family: var(--body); color: var(--on-dark); }
 .publication-authors .author-block { display: inline-block; margin: 0 0.45rem; }
+.publication-authors a { color: inherit; text-decoration: underline; text-decoration-color: rgba(245, 243, 236, 0.4); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.publication-authors a:hover { color: var(--gold-on-dark); text-decoration-color: currentColor; }
 .publication-authors.affiliation { color: var(--on-dark-muted); margin-top: 0.4rem; }
 .publication-links { margin-top: 1.75rem; }
 .link-block .button { margin: 5px 0; }
